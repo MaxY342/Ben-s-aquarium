@@ -5,7 +5,7 @@ export const MainLayout = () => {
   return (
     <div className="flex min-h-screen flex-col bg-gray-900 text-white">
       <Header />
-      <main className="flex-grow">
+      <main className="grow">
         <Outlet />
       </main>
       <Footer />

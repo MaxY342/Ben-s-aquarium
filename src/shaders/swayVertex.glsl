@@ -1,48 +1,27 @@
-attribute float _sway;
+attribute float _stem;   // which stem this vertex belongs to
+attribute float _anchor; // height up that stem, 0..1 (one value per leaf, so leaves move as one piece)
 
 uniform float uTime;
-uniform float uRadius;
-uniform float uPush;
-uniform float uStiff;
-
-uniform vec3 uRayOrigin;
-uniform vec3 uRayDirection;
+// one texel per stem: xy = bend (x, z), z = contact height, w = stem length
+uniform highp sampler2D uBend;
 
 void applySway(inout vec3 transformed) {
+    int id = int(_stem + 0.5);
+    vec4 stem = texelFetch(uBend, ivec2(id % 512, id / 512), 0);
 
-    // Sway weight based on sway factor and stiffness
-    float w = pow(_sway, 1.6) / uStiff;
+    float a = stem.z;
+    float s = _anchor;
 
-    // Vertex World pos
-    vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    // cantilever with a point load at height a, equal to 1 at the load
+    float shape = s < a
+        ? s * s * (3.0 * a - s) / (2.0 * a * a * a)
+        : (3.0 * s - a) / (2.0 * a);
 
-    // Ray origin to world pos
-    vec3 off = wp - uRayOrigin;
+    float phase = _stem * 2.39996;
+    vec2 idle = 0.004 * s * s * vec2(sin(uTime + phase), cos(uTime * 0.8 + phase * 1.3));
+    vec2 off = stem.xy * shape + idle;
 
-    // Projection of off onto ray direction
-    vec3 proj = uRayDirection * dot(off, uRayDirection);
-
-    // Perpendicular distance from ray to vertex
-    vec3 perp = off - proj;
-    float dist = length(perp);
-
-    // Influence factor
-    float f = smoothstep(uRadius, 0.0, dist);
-
-    // Direction of sway bend
-    vec3 dir = normalize(vec3(perp.x, 0.0, perp.z) + 1e-5);
-
-    // Sway Displacement
-    vec3 d = dir * f * uPush * w;
-
-    // Natural oscillation
-    d.xz += 0.004 * w * vec2(
-        sin(uTime + wp.x * 9.0),
-        cos(uTime * 0.8 + wp.z * 9.0)
-    );
-
-    // Vertical compensation for movement (top can compress vertically from sway)
-    d.y -= dot(d, d) / (2.0 * max(wp.y, 0.05));
-
-    transformed += mat3(inverse(modelMatrix)) * d;
+    transformed.xz += off;
+    // bend instead of stretch: the further sideways, the lower
+    transformed.y -= min(dot(off, off) / (2.0 * max(s * stem.w, 0.03)), 0.5 * s * stem.w);
 }
