@@ -2,7 +2,7 @@ import { Sidebar } from "./Sidebar";
 
 export const Header = () => {
   return (
-    <header className="bg-gray-900 py-4 text-white">
+    <header className="sticky top-0 bg-gray-900 py-4 text-white">
       <div className="container mx-auto grid grid-cols-[auto_1fr_auto] items-center justify-between gap-4">
         <Sidebar />
         <h1 className="text-2xl font-bold text-cyan-300">Ben's Aquarium</h1>
