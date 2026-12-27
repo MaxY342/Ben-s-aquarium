@@ -1,9 +1,11 @@
 import { Canvas } from "@react-three/fiber";
 import { FaArrowDown } from "react-icons/fa";
 import * as THREE from "three";
+import { BubbleTitle } from "../components/three/BubbleTitle";
 import { Fishtank } from "../components/three/Fishtank";
 import { TankLights } from "../components/three/TankLights";
 import { TankWater } from "../components/three/TankWater";
+import { RGB_PVRTC_2BPPV1_Format } from "three";
 
 export const HomeView = () => {
   return (
@@ -17,11 +19,12 @@ export const HomeView = () => {
         <TankLights />
         <Fishtank position={[0, 0, 0]} scale={1} />
         <TankWater />
+        <BubbleTitle />
       </Canvas>
-      <div className="flex h-screen justify-center bg-gray-900 text-white">
-        <h1 className="z-10 mt-50 text-5xl font-bold text-cyan-300"></h1>
+      <div className="flex h-[200vh] justify-center bg-gray-900 text-white">
+        <h1 className="invisible z-10 mt-50 text-5xl font-bold text-cyan-300">Ben's Aquarium</h1>
       </div>
-      <div className="flex flex-row items-center justify-center bg-gray-900 py-16 text-white">
+      <div className="flex flex-row items-center justify-center bg-gray-700 py-16 text-white">
         <div className="mr-16">
           <img
             alt="Aquarium"
