@@ -140,7 +140,7 @@ export function BubbleTitle({ url = "/models/bubbles.json", y = 0.275, z = 0.235
       dummy.scale.setScalar(r * Math.max(0, born > 0 ? popIn(born) : 0) * burst);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
-      sim.glow.setX(i, Math.min(1, Math.hypot(sim.offset[o], sim.offset[o + 1]) * 16 + q));
+      sim.glow.setX(i, Math.min(1, Math.hypot(sim.offset[o], sim.offset[o + 1]) * 27 + q));
     });
     m.instanceMatrix.needsUpdate = true;
     sim.glow.needsUpdate = true;
